@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sample Cash Flow</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f4f6f8; padding:20px; }
+    h1 { margin-bottom:10px; }
+    .card { background:#fff; padding:16px; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,.1); margin-bottom:16px; }
+    label { display:block; margin-top:8px; }
+    input, select, button { padding:8px; margin-top:4px; width:100%; }
+    button { cursor:pointer; }
+    table { width:100%; border-collapse:collapse; margin-top:12px; }
+    th, td { border:1px solid #ddd; padding:8px; text-align:left; }
+    th { background:#f0f0f0; }
+    .income { color:green; }
+    .expense { color:red; }
+    .summary { font-size:18px; }
+  </style>
+</head>
+<body>
+  <h1>Cash Flow Sederhana</h1>
+
+  <div class="card">
+    <h3>Input Transaksi</h3>
+    <label>Tanggal
+      <input type="date" id="date" />
+    </label>
+    <label>Keterangan
+      <input type="text" id="desc" placeholder="Contoh: Penjualan" />
+    </label>
+    <label>Jenis
+      <select id="type">
+        <option value="income">Pemasukan</option>
+        <option value="expense">Pengeluaran</option>
+      </select>
+    </label>
+    <label>Jumlah
+      <input type="number" id="amount" />
+    </label>
+    <button onclick="addRow()">Tambah</button>
+  </div>
+
+  <div class="card">
+    <h3>Data Cash Flow</h3>
+    <table id="table">
+      <thead>
+        <tr>
+          <th>Tanggal</th>
+          <th>Keterangan</th>
+          <th>Jenis</th>
+          <th>Jumlah</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button onclick="exportCSV()">Download CSV</button>
+  </div>
+
+  <div class="card summary">
+    <p>Total Pemasukan: <span id="totalIncome" class="income">0</span></p>
+    <p>Total Pengeluaran: <span id="totalExpense" class="expense">0</span></p>
+    <p>Saldo: <strong id="balance">0</strong></p>
+  </div>
+
+<script>
+  let data = [];
+
+  function addRow() {
+    const date = document.getElementById('date').value;
+    const desc = document.getElementById('desc').value;
+    const type = document.getElementById('type').value;
+    const amount = Number(document.getElementById('amount').value);
+
+    if (!date || !desc || !amount) {
+      alert('Lengkapi data');
+      return;
+    }
+
+    data.push({ date, desc, type, amount });
+    render();
+  }
+
+  function render() {
+    const tbody = document.querySelector('#table tbody');
+    tbody.innerHTML = '';
+
+    let income = 0, expense = 0;
+
+    data.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${row.date}</td>
+        <td>${row.desc}</td>
+        <td class="${row.type}">${row.type}</td>
+        <td>${row.amount}</td>
+      `;
+      tbody.appendChild(tr);
+
+      if (row.type === 'income') income += row.amount;
+      else expense += row.amount;
+    });
+
+    document.getElementById('totalIncome').innerText = income;
+    document.getElementById('totalExpense').innerText = expense;
+    document.getElementById('balance').innerText = income - expense;
+  }
+
+  function exportCSV() {
+    if (data.length === 0) return alert('Data kosong');
+
+    let csv = 'Tanggal,Keterangan,Jenis,Jumlah\n';
+    data.forEach(r => {
+      csv += `${r.date},${r.desc},${r.type},${r.amount}\n`;
+    });
+
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'cash-flow.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+</script>
+</body>
+</html>
